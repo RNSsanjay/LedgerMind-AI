@@ -38,13 +38,16 @@
             <span class="user-chip-name">{{ user.get_full_name|default:user.username }}</span>
             <span class="user-chip-role">Administrator</span>
           </div>
-          <a href="{% url 'logout' %}" class="btn btn-ghost btn-sm">Sign out</a>
+          <form method="post" action="{% url 'logout' %}" style="margin:0;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-ghost btn-sm">Sign out</button>
+          </form>
         </div>
       </div>
     </aside>
     <div class="app-main">
       <header class="topbar">
-        <div class="topbar-title">{% block breadcrumb %}<strong>{% block topbar_title %}LedgerMind{% endblock %}</strong>{% endblock %}</div>
+        <div class="topbar-title"><strong>{% block topbar_title %}LedgerMind{% endblock %}</strong></div>
         <div class="btn-group">{% block topbar_actions %}{% endblock %}</div>
       </header>
       <main class="main-content">
@@ -53,13 +56,20 @@
         <div class="alert alert-{{ message.tags }}">{{ message }}</div>
         {% endfor %}
         {% endif %}
+  {% else %}
+  <main class="auth-layout">
+  {% endif %}
+
         {% block content %}{% endblock %}
+
+  {% if user.is_authenticated %}
       </main>
     </div>
   </div>
   {% else %}
-  {% block content %}{% endblock %}
+  </main>
   {% endif %}
+
   <script src="{% static 'js/main.js' %}"></script>
   {% block extra_js %}{% endblock %}
 </body>
