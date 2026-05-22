@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ document.title }}{% endblock %}
+{% block topbar_title %}Document review{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div>
+    <h1>{{ document.title }}</h1>
+    <p class="page-desc">{{ document.get_doc_type_display }} · Uploaded {{ document.uploaded_at|date:"d M Y" }}</p>
+  </div>
+  <a href="{% url 'documents_home' %}" class="btn btn-ghost">Back to archive</a>
+</header>
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% endif %}
+<div class="panel-grid">
+  <div class="panel">
+    <h2>Extracted fields</h2>
+    <div class="panel-body-padded">
+      {% if document.extracted_data %}
+      <pre class="extraction-pre" style="max-height:none;border:1px solid var(--border);border-radius:var(--radius);">{{ extractions_json }}</pre>
+      {% else %}
+      <p class="text-muted">Run extraction to populate structured data from this file.</p>
+      {% endif %}
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Review notes</h2>
+    <div class="panel-body-padded">
+      {% if document.ai_summary %}
+      <div class="output-block" style="margin:0;max-height:none;">{{ document.ai_summary|linebreaks }}</div>
+      {% else %}
+      <p class="text-muted">No analysis generated yet.</p>
+      {% endif %}
+      <form method="post" class="form-actions" style="margin-top:1rem;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">{% if document.ai_summary %}Re-run extraction{% else %}Run extraction{% endif %}</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

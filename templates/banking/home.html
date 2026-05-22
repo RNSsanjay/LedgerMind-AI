@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Banking{% endblock %}
+{% block topbar_title %}Banking{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div>
+    <h1>Banking</h1>
+    <p class="page-desc">Bank accounts, transaction register, and reconciliation status.</p>
+  </div>
+  <div class="btn-group">
+    <a href="{% url 'banking_account_create' %}" class="btn btn-secondary">Add account</a>
+    <a href="{% url 'banking_transaction_create' %}" class="btn btn-primary">Record transaction</a>
+  </div>
+</header>
+<div class="panel-grid">
+  <div class="panel">
+    <h2>Accounts</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Institution</th><th>Account</th><th>IFSC</th><th class="amount">Balance (₹)</th></tr></thead>
+        <tbody>
+          {% for a in accounts %}
+          <tr>
+            <td>{{ a.bank_name }}</td>
+            <td>••••{{ a.account_number|slice:"-4:" }}</td>
+            <td>{{ a.ifsc }}</td>
+            <td class="amount">{{ a.balance }}</td>
+          </tr>
+          {% empty %}<tr><td colspan="4" class="empty-state">No bank accounts on file.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Transaction register</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Date</th><th>Account</th><th>Type</th><th class="amount">Amount (₹)</th><th>Reconciled</th></tr></thead>
+        <tbody>
+          {% for t in transactions %}
+          <tr>
+            <td>{{ t.tx_date|date:"d M Y" }}</td>
+            <td>{{ t.account.bank_name }}</td>
+            <td>{{ t.tx_type }}</td>
+            <td class="amount">{{ t.amount }}</td>
+            <td>{% if t.reconciled %}<span class="badge badge-credit">Yes</span>{% else %}<span class="badge badge-muted">Pending</span>{% endif %}</td>
+          </tr>
+          {% empty %}<tr><td colspan="5" class="empty-state">No transactions recorded.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

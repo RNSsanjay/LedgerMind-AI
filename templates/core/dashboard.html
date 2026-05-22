@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block topbar_title %}Dashboard{% endblock %}
+{% block topbar_actions %}
+<a href="{% url 'ai_hub' %}" class="btn btn-secondary">Intelligence</a>
+{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div>
+    <h1>Overview</h1>
+    <p class="page-desc">Summary of activity across finance and operations modules.</p>
+  </div>
+</header>
+
+<section class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-label">Journal entries</span>
+    <span class="stat-value">{{ stats.journal_entries }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Bank accounts</span>
+    <span class="stat-value">{{ stats.bank_accounts }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">GST invoices</span>
+    <span class="stat-value">{{ stats.gst_invoices }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Products</span>
+    <span class="stat-value">{{ stats.products }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Scrap deals</span>
+    <span class="stat-value">{{ stats.scrap_deals }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Documents</span>
+    <span class="stat-value">{{ stats.documents }}</span>
+  </div>
+</section>
+
+<section class="panel-grid">
+  <div class="panel">
+    <h2>Recent journal entries</h2>
+    {% if recent_journals %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Date</th><th>Account</th><th>Type</th><th class="amount">Amount (₹)</th></tr>
+        </thead>
+        <tbody>
+          {% for e in recent_journals %}
+          <tr>
+            <td>{{ e.entry_date|date:"d M Y" }}</td>
+            <td><a href="{% url 'accounting_account_detail' e.account.pk %}">{{ e.account.code }}</a></td>
+            <td><span class="badge {% if e.entry_type == 'debit' %}badge-debit{% else %}badge-credit{% endif %}">{{ e.entry_type }}</span></td>
+            <td class="amount">{{ e.amount }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="empty-state">No journal entries recorded. <a href="{% url 'accounting_entry_create' %}">Create entry</a></p>
+    {% endif %}
+  </div>
+  <div class="panel">
+    <div class="panel-body-padded">
+      <h2 style="padding:0;border:0;margin-bottom:1rem;">Scrap trading volume</h2>
+      <p class="stat-value-lg">₹{{ scrap_value|floatformat:2 }}</p>
+      <p class="text-muted" style="margin:0.5rem 0 1.25rem;">Cumulative value of recorded deals</p>
+      <a href="{% url 'scrap_home' %}" class="btn btn-secondary">View scrap module</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

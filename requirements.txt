@@ -1,0 +1,7 @@
+Django>=6.0,<7.0
+django-mongodb-backend>=6.0,<7.0
+pymongo>=4.7,<5.0
+python-dotenv>=1.0.0
+google-generativeai>=0.8.0
+groq>=0.11.0
+Pillow>=10.0.0

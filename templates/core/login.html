@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block content %}
+<div class="auth-split">
+  <div class="auth-brand-panel">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h16" stroke="#fff" fill="none" stroke-width="2"/></svg>
+    </div>
+    <h1>LedgerMind</h1>
+    <p>Unified finance and operations for growing businesses. Accounting, banking, tax, inventory, and document control in one workspace.</p>
+    <ul class="auth-features">
+      <li>Chart of accounts and journal management</li>
+      <li>GST invoicing and compliance tracking</li>
+      <li>Inventory, scrap trading, and document archive</li>
+      <li>Automated insights and workflow assistance</li>
+    </ul>
+  </div>
+  <div class="auth-form-panel">
+    <div class="auth-card">
+      <h2>Sign in</h2>
+      <p class="auth-sub">Enter your credentials to access the platform.</p>
+      <form method="post" class="form-stack">
+        {% csrf_token %}
+        {% if form.errors %}
+        <div class="alert alert-error">Invalid username or password.</div>
+        {% endif %}
+        <label for="id_username">Username</label>
+        <input type="text" name="username" id="id_username" class="form-input" required autofocus autocomplete="username">
+        <label for="id_password">Password</label>
+        <input type="password" name="password" id="id_password" class="form-input" required autocomplete="current-password">
+        <div class="form-actions" style="border:0;padding-top:1rem;margin-top:0.5rem;">
+          <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+        </div>
+      </form>
+      <p class="auth-footer">Need access? <a href="{% url 'register' %}">Request an account</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}
