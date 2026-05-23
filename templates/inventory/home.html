@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Inventory{% endblock %}
+{% block topbar_title %}Inventory{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div>
+    <h1>Inventory</h1>
+    <p class="page-desc">Stock on hand, movements, and reorder thresholds.</p>
+  </div>
+  <div class="btn-group">
+    <a href="{% url 'inventory_product_create' %}" class="btn btn-secondary">Add product</a>
+    <a href="{% url 'inventory_movement_create' %}" class="btn btn-primary">Record movement</a>
+  </div>
+</header>
+{% if low_stock %}
+<div class="alert alert-warning">{{ low_stock|length }} SKU(s) at or below reorder level.</div>
+{% endif %}
+<div class="panel-grid">
+  <div class="panel">
+    <h2>Product catalogue</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>SKU</th><th>Description</th><th>On hand</th><th>Reorder at</th><th class="amount">Unit cost (₹)</th></tr></thead>
+        <tbody>
+          {% for p in products %}
+          <tr class="{% if p.needs_reorder %}row-warning{% endif %}">
+            <td>{{ p.sku }}</td>
+            <td>{{ p.name }}</td>
+            <td>{{ p.quantity_on_hand }} {{ p.unit }}</td>
+            <td>{{ p.reorder_level }}</td>
+            <td class="amount">{{ p.unit_cost }}</td>
+          </tr>
+          {% empty %}<tr><td colspan="5" class="empty-state">No products in catalogue.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Stock movements</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Date</th><th>SKU</th><th>Direction</th><th>Quantity</th></tr></thead>
+        <tbody>
+          {% for m in movements %}
+          <tr>
+            <td>{{ m.movement_date|date:"d M Y" }}</td>
+            <td>{{ m.product.sku }}</td>
+            <td>{{ m.movement_type }}</td>
+            <td>{{ m.quantity }}</td>
+          </tr>
+          {% empty %}<tr><td colspan="4" class="empty-state">No movements recorded.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}GST & Tax{% endblock %}
+{% block topbar_title %}GST & Tax{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div>
+    <h1>GST &amp; tax</h1>
+    <p class="page-desc">Sales and purchase tax invoices for return preparation.</p>
+  </div>
+  <a href="{% url 'gst_invoice_create' %}" class="btn btn-primary">New invoice</a>
+</header>
+<section class="stats-grid stats-grid-4">
+  <div class="stat-card"><span class="stat-label">Taxable value</span><span class="stat-value">₹{{ totals.taxable|default:0 }}</span></div>
+  <div class="stat-card"><span class="stat-label">CGST</span><span class="stat-value">₹{{ totals.cgst|default:0 }}</span></div>
+  <div class="stat-card"><span class="stat-label">SGST</span><span class="stat-value">₹{{ totals.sgst|default:0 }}</span></div>
+  <div class="stat-card"><span class="stat-label">IGST</span><span class="stat-value">₹{{ totals.igst|default:0 }}</span></div>
+</section>
+<div class="panel">
+  <h2>Invoice register</h2>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Number</th><th>Type</th><th>Party</th><th>GSTIN</th><th>Date</th><th class="amount">Total (₹)</th><th>Return</th></tr></thead>
+      <tbody>
+        {% for i in invoices %}
+        <tr>
+          <td>{{ i.invoice_number }}</td>
+          <td>{{ i.get_invoice_type_display }}</td>
+          <td>{{ i.party_name }}</td>
+          <td>{{ i.party_gstin|default:"—" }}</td>
+          <td>{{ i.invoice_date|date:"d M Y" }}</td>
+          <td class="amount">{{ i.total_amount }}</td>
+          <td>{% if i.filed_in_return %}<span class="badge badge-credit">Filed</span>{% else %}<span class="badge badge-muted">Open</span>{% endif %}</td>
+        </tr>
+        {% empty %}<tr><td colspan="7" class="empty-state">No invoices in register.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

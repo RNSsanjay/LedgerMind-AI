@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Intelligence{% endblock %}
+{% block topbar_title %}Intelligence{% endblock %}
+{% block extra_js %}
+<script>
+  window.LM_AI = {
+    chatUrl: "{% url 'ai_chat_api' %}",
+    agentUrl: "{% url 'ai_agent_api' %}",
+    workflowUrl: "{% url 'ai_workflow_api' %}",
+    csrfToken: "{{ csrf_token }}"
+  };
+</script>
+<script src="{% static 'js/ai-hub.js' %}"></script>
+{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div>
+    <h1>Business intelligence</h1>
+    <p class="page-desc">Query your ledger data, run specialist assistants, and execute closing workflows.</p>
+  </div>
+</header>
+
+<div class="ai-layout">
+  <section class="panel ai-panel-wide">
+    <div class="panel-head">
+      <h2>Assistant</h2>
+    </div>
+    <div class="intel-form">
+      <div class="form-row">
+        <select id="chat-module" class="form-select" aria-label="Module">
+          <option value="general">General inquiry</option>
+          <option value="accounting">Accounting</option>
+          <option value="banking">Banking</option>
+          <option value="gst">GST &amp; tax</option>
+          <option value="inventory">Inventory</option>
+          <option value="scrap">Scrap trading</option>
+          <option value="documents">Documents</option>
+        </select>
+        <select id="chat-provider" class="form-select" aria-label="Processing mode" style="max-width:200px;">
+          <option value="auto">Recommended</option>
+          <option value="gemini">Detailed analysis</option>
+          <option value="groq">Quick response</option>
+        </select>
+      </div>
+      <textarea id="chat-prompt" class="form-textarea" rows="4" placeholder="e.g. Summarise outstanding GST liability for this quarter…"></textarea>
+      <div class="form-actions" style="border:0;padding-top:0.75rem;margin-top:0;">
+        <button type="button" id="chat-send" class="btn btn-primary">Submit inquiry</button>
+      </div>
+    </div>
+    <div id="chat-extractions" class="extraction-panel hidden"></div>
+    <div id="chat-result" class="output-block hidden"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Department assistants</h2></div>
+    <div class="agent-grid">
+      {% for a in agents %}
+      <button type="button" class="agent-card" data-agent="{{ a.id }}">
+        <strong>{{ a.name }}</strong>
+        <span>Live data from {{ a.name|lower }}</span>
+      </button>
+      {% endfor %}
+    </div>
+    <div class="intel-form">
+      <textarea id="agent-message" class="form-textarea" rows="3" placeholder="Instruction for the selected assistant…"></textarea>
+      <p class="hint-text">Assistants read current records from your MongoDB database.</p>
+      <button type="button" id="agent-send" class="btn btn-secondary">Run assistant</button>
+    </div>
+    <div id="agent-extractions" class="extraction-panel hidden"></div>
+    <div id="agent-result" class="output-block hidden"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Scheduled workflows</h2></div>
+    <ul class="workflow-list">
+      {% for w in workflows %}
+      <li>
+        <button type="button" class="workflow-card" data-workflow="{{ w.id }}">
+          <strong>{{ w.name }}</strong>
+          <small>{{ w.description }}</small>
+        </button>
+      </li>
+      {% endfor %}
+    </ul>
+    <div class="intel-form">
+      <textarea id="workflow-data" class="form-textarea" rows="3" placeholder="Optional notes or figures to include in this run…"></textarea>
+      <button type="button" id="workflow-run" class="btn btn-secondary">Execute workflow</button>
+    </div>
+    <div id="workflow-extractions" class="extraction-panel hidden"></div>
+    <div id="workflow-result" class="output-block hidden"></div>
+  </section>
+</div>
+{% endblock %}

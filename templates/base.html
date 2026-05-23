@@ -1,0 +1,76 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}LedgerMind{% endblock %} — Business Platform</title>
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% if user.is_authenticated %}
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h16"/></svg>
+        </div>
+        <div class="brand-text">
+          <strong>LedgerMind</strong>
+          <span>Enterprise</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        {% for section in nav_sections %}
+        <div class="nav-section-label">{{ section.label }}</div>
+        {% for mod in section.items %}
+        <a href="{% url mod.url_name %}" class="nav-link {% if request.resolver_match.url_name == mod.url_name %}active{% endif %}" title="{{ mod.label }}">
+          {% include "partials/icon.html" with icon=mod.icon %}
+          <span>{{ mod.label }}</span>
+        </a>
+        {% endfor %}
+        {% endfor %}
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="user-chip-info">
+            <span class="user-chip-name">{{ user.get_full_name|default:user.username }}</span>
+            <span class="user-chip-role">Administrator</span>
+          </div>
+          <form method="post" action="{% url 'logout' %}" style="margin:0;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-ghost btn-sm">Sign out</button>
+          </form>
+        </div>
+      </div>
+    </aside>
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-title"><strong>{% block topbar_title %}LedgerMind{% endblock %}</strong></div>
+        <div class="btn-group">{% block topbar_actions %}{% endblock %}</div>
+      </header>
+      <main class="main-content">
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+  {% else %}
+  <main class="auth-layout">
+  {% endif %}
+
+        {% block content %}{% endblock %}
+
+  {% if user.is_authenticated %}
+      </main>
+    </div>
+  </div>
+  {% else %}
+  </main>
+  {% endif %}
+
+  <script src="{% static 'js/main.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

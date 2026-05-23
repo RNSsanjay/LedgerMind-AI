@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ account.code }}{% endblock %}
+{% block topbar_title %}{{ account.code }}{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div>
+    <h1>{{ account.code }} — {{ account.name }}</h1>
+    <p class="page-desc">{{ account.get_account_type_display }} · Balance ₹{{ account.balance }}</p>
+  </div>
+  <a href="{% url 'accounting_home' %}" class="btn btn-ghost">Back</a>
+</header>
+<div class="panel">
+  <h2>Ledger activity</h2>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Date</th><th>Type</th><th>Description</th><th class="amount">Amount (₹)</th></tr></thead>
+      <tbody>
+        {% for e in entries %}
+        <tr>
+          <td>{{ e.entry_date|date:"d M Y" }}</td>
+          <td><span class="badge {% if e.entry_type == 'debit' %}badge-debit{% else %}badge-credit{% endif %}">{{ e.entry_type }}</span></td>
+          <td>{{ e.description }}</td>
+          <td class="amount">{{ e.amount }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="empty-state">No activity on this account.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
